@@ -13,8 +13,8 @@ import pytest
 import requests
 from soar_sdk.exceptions import ActionFailure
 
-from src.app import app
 from src.actions import make_request as action
+from src.app import app
 
 
 @pytest.fixture

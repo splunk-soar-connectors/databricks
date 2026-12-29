@@ -22,14 +22,18 @@ import pytest
 from soar_sdk.exceptions import ActionFailure
 from soar_sdk.params import OnPollParams, Params
 
-from databricks.sdk.service.workspace import ObjectType
-from databricks.sdk.service.sql import Alert
-from src.actions import create_alert
-from src.actions import delete_alert
 from databricks.sdk.service.jobs import RunResultState
-from src.actions import execute_notebook
+from databricks.sdk.service.sql import Alert
+from databricks.sdk.service.workspace import ObjectType
 from src import app as hub
-from src.actions import get_job_run, list_alerts, perform_query
+from src.actions import (
+    create_alert,
+    delete_alert,
+    execute_notebook,
+    get_job_run,
+    list_alerts,
+    perform_query,
+)
 from src.helper import PollSummary, migrate_alert_state, statement_summary
 
 

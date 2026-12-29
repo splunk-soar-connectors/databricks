@@ -12,13 +12,13 @@
 # and limitations under the License.
 #
 
-from ..helper import action_errors
 from soar_sdk.abstract import SOARClient
-from soar_sdk.action_results import PermissiveActionOutput, ActionOutput, OutputField
+from soar_sdk.action_results import ActionOutput, OutputField, PermissiveActionOutput
 from soar_sdk.params import Params
-from ..app import app, Asset
+
 from .. import consts
-from ..helper import get_client
+from ..app import Asset, app
+from ..helper import action_errors, get_client
 
 
 class CustomTagsOutput(PermissiveActionOutput):
