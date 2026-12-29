@@ -46,9 +46,7 @@ class StateOutput(ActionOutput):
 
 
 class ClusterSpecOutput(ActionOutput):
-    existing_cluster_id: str | None = OutputField(
-        example_values=["0624-224055-efbqpghm"]
-    )
+    existing_cluster_id: str | None = OutputField(example_values=["0624-224055-efbqpghm"])
 
 
 class ClusterInstanceOutput(ActionOutput):
@@ -61,9 +59,7 @@ class ClusterInstanceOutput(ActionOutput):
 class GetJobRunOutput(PermissiveActionOutput):
     """Keep additional Run fields, including tasks and their configuration."""
 
-    run_id: int | None = OutputField(
-        example_values=[68227, 86328], column_name="Run Id"
-    )
+    run_id: int | None = OutputField(example_values=[68227, 86328], column_name="Run Id")
     job_id: int | None = OutputField(
         example_values=[166555938500924, 713374513094130], column_name="Job Id"
     )
@@ -109,9 +105,7 @@ class Summary(ActionOutput):
     summary_type=Summary,
     render_as="table",
 )
-def get_job_run(
-    params: GetJobRunParams, soar: SOARClient, asset: Asset
-) -> GetJobRunOutput:
+def get_job_run(params: GetJobRunParams, soar: SOARClient, asset: Asset) -> GetJobRunOutput:
     with action_errors(consts.GET_JOB_RUN_ERROR_MESSAGE):
         client = get_client(asset)
         result = client.jobs.get_run(params.run_id)

@@ -87,9 +87,7 @@ def test_connectivity(asset: Asset) -> None:
 
 @retain_poll_summary(app)
 @app.on_poll()
-def on_poll(
-    params: OnPollParams, soar: SOARClient, asset: Asset
-) -> Iterator[Container | Artifact]:
+def on_poll(params: OnPollParams, soar: SOARClient, asset: Asset) -> Iterator[Container | Artifact]:
     """Ingest alerts triggered after the saved per-alert checkpoint."""
     state = migrate_alert_state(asset)
     summary = soar.get_summary()
@@ -101,9 +99,7 @@ def on_poll(
                 if not alert_id or not triggered:
                     continue
                 # Validate before yielding; a malformed checkpoint must not ingest a row.
-                timestamp = datetime.strptime(
-                    triggered, consts.DATETIME_FORMAT
-                ).replace(tzinfo=UTC)
+                timestamp = datetime.strptime(triggered, consts.DATETIME_FORMAT).replace(tzinfo=UTC)
                 if alert_id in state and timestamp <= datetime.strptime(
                     state[alert_id], consts.DATETIME_FORMAT
                 ).replace(tzinfo=UTC):

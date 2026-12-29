@@ -56,9 +56,7 @@ class ListWarehousesOutput(PermissiveActionOutput):
     name: str | None = OutputField(
         example_values=["Starter Warehouse", "HE SQL WHS"], column_name="Warehouse Name"
     )
-    size: str | None = OutputField(
-        example_values=["SMALL", "XXSMALL"], column_name="Size"
-    )
+    size: str | None = OutputField(example_values=["SMALL", "XXSMALL"], column_name="Size")
     state: str | None = OutputField(example_values=["RUNNING"], column_name="State")
     health: HealthOutput | None = None
     jdbc_url: str | None = OutputField(
@@ -67,9 +65,7 @@ class ListWarehousesOutput(PermissiveActionOutput):
             "jdbc:spark://example.cloud.databricks.com:443/default;transportMode=http;ssl=1;AuthMech=3;httpPath=/sql/1.0/warehouses/d4a60a3223b685ff;",
         ]
     )
-    creator_id: int | None = OutputField(
-        example_values=[7499675406330167, 1392537950520258]
-    )
+    creator_id: int | None = OutputField(example_values=[7499675406330167, 1392537950520258])
     auto_resume: bool | None = OutputField(example_values=[True])
     odbc_params: OdbcParamsOutput | None = None
     cluster_size: str | None = OutputField(example_values=["Small", "2X-Small"])
@@ -111,9 +107,7 @@ def list_warehouses(params: Params, soar: SOARClient, asset: Asset):
             for item in client.warehouses.list():
                 results.append(ListWarehousesOutput.model_validate(item.as_dict()))
             soar.set_summary(
-                Summary(
-                    status=consts.LIST_WAREHOUSES_SUCCESS_MESSAGE, total=len(results)
-                )
+                Summary(status=consts.LIST_WAREHOUSES_SUCCESS_MESSAGE, total=len(results))
             )
             return results
     except ActionFailure as exc:

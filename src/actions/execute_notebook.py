@@ -43,12 +43,8 @@ class ExecuteNotebookParams(Params):
     libraries: str | None = Param(
         description="An optional list of libraries to be installed on the cluster that executes the task"
     )
-    timeout_seconds: int | None = Param(
-        description="An optional timeout applied to the job"
-    )
-    run_name: str | None = Param(
-        description="An optional name for the run", default="Untitled"
-    )
+    timeout_seconds: int | None = Param(description="An optional timeout applied to the job")
+    run_name: str | None = Param(description="An optional name for the run", default="Untitled")
     idempotency_token: str | None = Param(
         description="An optional token that can be used to guarantee the idempotency of job run requests. If a run with the provided token already exists, the request does not create a new run but returns the info of the existing run instead. If a run with the provided token is deleted, an error is returned"
     )
@@ -76,9 +72,7 @@ class StateOutput(ActionOutput):
 
 
 class ClusterSpecOutput(ActionOutput):
-    existing_cluster_id: str | None = OutputField(
-        example_values=["0624-224055-efbqpghm"]
-    )
+    existing_cluster_id: str | None = OutputField(example_values=["0624-224055-efbqpghm"])
 
 
 class ClusterInstanceOutput(ActionOutput):
@@ -148,9 +142,7 @@ def execute_notebook(params: ExecuteNotebookParams, soar: SOARClient, asset: Ass
             )
 
             if bool(params.new_cluster) == bool(params.existing_cluster_id):
-                raise ValueError(
-                    "Specify exactly one of new_cluster and existing_cluster_id"
-                )
+                raise ValueError("Specify exactly one of new_cluster and existing_cluster_id")
             task = SubmitTask(
                 task_key="soar_execute_notebook_action",
                 notebook_task=NotebookTask(notebook_path=params.notebook_path),
@@ -160,14 +152,10 @@ def execute_notebook(params: ExecuteNotebookParams, soar: SOARClient, asset: Ass
             if params.existing_cluster_id is not None:
                 task.existing_cluster_id = params.existing_cluster_id
             if params.libraries is not None:
-                task.libraries = [
-                    Library.from_dict(item) for item in json.loads(params.libraries)
-                ]
+                task.libraries = [Library.from_dict(item) for item in json.loads(params.libraries)]
             kwargs = {"tasks": [task]}
             if params.git_source is not None:
-                kwargs["git_source"] = GitSource.from_dict(
-                    json.loads(params.git_source)
-                )
+                kwargs["git_source"] = GitSource.from_dict(json.loads(params.git_source))
             if params.access_control_list is not None:
                 kwargs["access_control_list"] = [
                     AccessControlRequest.from_dict(item)
@@ -187,9 +175,7 @@ def execute_notebook(params: ExecuteNotebookParams, soar: SOARClient, asset: Ass
                 )
 
             result = client.jobs.submit(**kwargs).result(callback=report_progress)
-            final_output = ExecuteNotebookOutput(
-                action_status="success", **result.as_dict()
-            )
+            final_output = ExecuteNotebookOutput(action_status="success", **result.as_dict())
             if not results or results[-1] != final_output:
                 results.append(final_output)
             if result.state is None:
@@ -205,7 +191,5 @@ def execute_notebook(params: ExecuteNotebookParams, soar: SOARClient, asset: Ass
         if not results:
             raise
         failure = failed_action_result(params, exc, "execute notebook", results)
-        failure.set_summary(
-            Summary(status=consts.EXECUTE_NOTEBOOK_ERROR_MESSAGE).model_dump()
-        )
+        failure.set_summary(Summary(status=consts.EXECUTE_NOTEBOOK_ERROR_MESSAGE).model_dump())
         return failure

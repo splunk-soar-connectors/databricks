@@ -37,12 +37,8 @@ class CreateAlertParams(Params):
     )
     value: str = Param(description="Value used to compare in alert evaluation")
     custom_body: str | None = Param(description="Custom body of alert notification")
-    custom_subject: str | None = Param(
-        description="Custom subject of alert notification"
-    )
-    muted: bool | None = Param(
-        description="Whether or not the alert is muted", default=False
-    )
+    custom_subject: str | None = Param(description="Custom subject of alert notification")
+    muted: bool | None = Param(description="Whether or not the alert is muted", default=False)
     rearm: int | None = Param(
         description="Number of seconds after being triggered before the alert rearms itself and can be triggered again. If not set, alert will never be triggered again"
     )
@@ -58,9 +54,7 @@ class CreateAlertParams(Params):
 class UserOutput(ActionOutput):
     id: int | None = OutputField(example_values=[1392537950520258])
     name: str | None = OutputField(example_values=["Test User"])
-    email: str | None = OutputField(
-        cef_types=["email"], example_values=["testuser@example.com"]
-    )
+    email: str | None = OutputField(cef_types=["email"], example_values=["testuser@example.com"])
 
 
 class MultivaluesoptionsOutput(ActionOutput):
@@ -123,9 +117,7 @@ class QueryOutput(ActionOutput):
     id: str | None = OutputField(
         example_values=["738f7950-c5f7-4c75-b364-47eac73439dd"], column_name="Query Id"
     )
-    name: str | None = OutputField(
-        example_values=["Total Trips"], column_name="Query Name"
-    )
+    name: str | None = OutputField(example_values=["Total Trips"], column_name="Query Name")
     tags: list[str] | None = OutputField(example_values=["Sample"])
     query: str | None = OutputField(
         example_values=[
@@ -237,9 +229,7 @@ class Summary(ActionOutput):
     summary_type=Summary,
     render_as="table",
 )
-def create_alert(
-    params: CreateAlertParams, soar: SOARClient, asset: Asset
-) -> CreateAlertOutput:
+def create_alert(params: CreateAlertParams, soar: SOARClient, asset: Asset) -> CreateAlertOutput:
     with action_errors(consts.CREATE_ALERT_ERROR_MESSAGE):
         client = get_client(asset)
         from databricks.sdk.service.sql import (
@@ -257,9 +247,7 @@ def create_alert(
             if getattr(params, key) is not None:
                 options[key] = getattr(params, key)
         if params.empty_result_state is not None:
-            options["empty_result_state"] = AlertOptionsEmptyResultState(
-                params.empty_result_state
-            )
+            options["empty_result_state"] = AlertOptionsEmptyResultState(params.empty_result_state)
         kwargs = {
             "name": params.name,
             "query_id": params.query_id,

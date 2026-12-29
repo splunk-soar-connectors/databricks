@@ -59,18 +59,14 @@ class PerformQueryParams(Params):
 
 
 class ResultOutput(PermissiveActionOutput):
-    row_count: int | None = OutputField(
-        column_name="Rows Returned", example_values=[1000, 5]
-    )
+    row_count: int | None = OutputField(column_name="Rows Returned", example_values=[1000, 5])
     data_array: list[list[str | None]] | None = OutputField(example_values=["10282"])
     row_offset: int | None = OutputField(example_values=[0])
     chunk_index: int | None = OutputField(example_values=[0])
 
 
 class StatusOutput(PermissiveActionOutput):
-    state: str | None = OutputField(
-        column_name="Query State", example_values=["SUCCEEDED"]
-    )
+    state: str | None = OutputField(column_name="Query State", example_values=["SUCCEEDED"])
 
 
 class ChunksOutput(PermissiveActionOutput):

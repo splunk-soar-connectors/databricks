@@ -53,17 +53,13 @@ def test_successful_and_pending_statement_states(state):
     result = SimpleNamespace(status=SimpleNamespace(state=SimpleNamespace(value=state)))
     statement_summary(soar, result, "finished")
     assert soar.set_summary.call_args.args[0].status == (
-        "finished"
-        if state == "SUCCEEDED"
-        else f"Databricks statement is still {state.lower()}"
+        "finished" if state == "SUCCEEDED" else f"Databricks statement is still {state.lower()}"
     )
 
 
 def test_failed_query_reports_vendor_error():
     result = SimpleNamespace(
-        status=SimpleNamespace(
-            state="FAILED", error=SimpleNamespace(message="SQL failed")
-        )
+        status=SimpleNamespace(state="FAILED", error=SimpleNamespace(message="SQL failed"))
     )
     with pytest.raises(ActionFailure, match="SQL failed"):
         statement_summary(Mock(), result, "finished")
@@ -144,9 +140,7 @@ def test_invalid_checkpoint_is_rejected_before_yield(monkeypatch):
     state = State({})
     asset = SimpleNamespace(ingest_state=state)
     client = Mock()
-    client.alerts.list.return_value = [
-        SimpleNamespace(id="bad", last_triggered_at="invalid")
-    ]
+    client.alerts.list.return_value = [SimpleNamespace(id="bad", last_triggered_at="invalid")]
     monkeypatch.setattr(hub, "get_client", lambda asset: client)
     with pytest.raises(ActionFailure):
         next(
@@ -224,9 +218,7 @@ def test_delete_alert_removes_migrated_checkpoint(monkeypatch):
 def test_notebook_failure_is_an_action_failure(monkeypatch):
     client = Mock()
     client.jobs.submit.return_value.result.return_value = SimpleNamespace(
-        state=SimpleNamespace(
-            result_state=RunResultState.FAILED, state_message="Notebook failed"
-        ),
+        state=SimpleNamespace(result_state=RunResultState.FAILED, state_message="Notebook failed"),
         as_dict=lambda: {"run_id": 123, "state": {"result_state": "FAILED"}},
     )
     monkeypatch.setattr(execute_notebook, "get_client", lambda asset: client)
@@ -243,9 +235,7 @@ def test_saved_alert_is_not_ingested_again(monkeypatch):
     timestamp = "2026-01-01T00:00:00Z"
     asset = SimpleNamespace(ingest_state=State({"alerts": {"a": timestamp}}))
     client = Mock()
-    client.alerts.list.return_value = [
-        SimpleNamespace(id="a", last_triggered_at=timestamp)
-    ]
+    client.alerts.list.return_value = [SimpleNamespace(id="a", last_triggered_at=timestamp)]
     monkeypatch.setattr(hub, "get_client", lambda asset: client)
     assert (
         list(

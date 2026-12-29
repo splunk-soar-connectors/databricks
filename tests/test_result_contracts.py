@@ -197,9 +197,7 @@ def test_notebook_reports_progress_on_every_poll(monkeypatch, sdk):
         "cleanup_duration",
     ):
         assert data[-1][field] == final_payload[field]
-    assert sdk.results[0].get_summary() == {
-        "status": consts.EXECUTE_NOTEBOOK_SUCCESS_MESSAGE
-    }
+    assert sdk.results[0].get_summary() == {"status": consts.EXECUTE_NOTEBOOK_SUCCESS_MESSAGE}
 
 
 def test_notebook_callback_keeps_integer_identifiers(monkeypatch, sdk):
@@ -260,9 +258,7 @@ def test_sql_result_contract_through_sdk(action, state, monkeypatch, sdk):
     client.statement_execution.get_statement.return_value = response
     if action == "perform_query":
         module = perform_query
-        params = module.PerformQueryParams(
-            statement="select 1", warehouse_id="w", schema="default"
-        )
+        params = module.PerformQueryParams(statement="select 1", warehouse_id="w", schema="default")
         success_message = consts.PERFORM_QUERY_SUCCESS_MESSAGE
     else:
         module = get_query_status
@@ -288,31 +284,19 @@ def test_sql_result_contract_through_sdk(action, state, monkeypatch, sdk):
     else:
         assert result.get_data() == [payload]
         assert result.get_summary() == {"status": consts.PERFORM_QUERY_ERROR_MESSAGE}
-        error = (
-            "SQL failed" if state else "Databricks statement finished in state unknown"
-        )
-        assert (
-            result.get_message()
-            == f"Action failure in {action.replace('_', ' ')}: {error}"
-        )
+        error = "SQL failed" if state else "Databricks statement finished in state unknown"
+        assert result.get_message() == f"Action failure in {action.replace('_', ' ')}: {error}"
     if action == "perform_query":
         assert result.get_param()["schema"] == "default"
         assert "schema_name" not in result.get_param()
-        assert (
-            client.statement_execution.execute_statement.call_args.kwargs["schema"]
-            == "default"
-        )
+        assert client.statement_execution.execute_statement.call_args.kwargs["schema"] == "default"
 
 
 @pytest.mark.parametrize("action", ["perform_query", "get_query_status"])
 def test_sql_vendor_exceptions_still_fail_the_action(action, monkeypatch, sdk):
     client = Mock()
-    client.statement_execution.execute_statement.side_effect = RuntimeError(
-        "Vendor unavailable"
-    )
-    client.statement_execution.get_statement.side_effect = RuntimeError(
-        "Vendor unavailable"
-    )
+    client.statement_execution.execute_statement.side_effect = RuntimeError("Vendor unavailable")
+    client.statement_execution.get_statement.side_effect = RuntimeError("Vendor unavailable")
     if action == "perform_query":
         module = perform_query
         params = module.PerformQueryParams(statement="select 1", warehouse_id="w")
@@ -445,9 +429,7 @@ def test_get_job_output_keeps_completed_task_on_later_failure(monkeypatch, sdk):
     ]
     monkeypatch.setattr(get_job_output, "get_client", lambda asset: client)
     params = get_job_output.GetJobOutputParams(run_id=LARGE_ID)
-    assert (
-        get_job_output.get_job_output(params, soar=sdk.soar, asset=sdk.asset) is False
-    )
+    assert get_job_output.get_job_output(params, soar=sdk.soar, asset=sdk.asset) is False
     result = sdk.results[0]
     assert result.get_param() == params.model_dump(by_alias=True)
     assert len(result.get_data()) == 1
@@ -465,10 +447,7 @@ def test_list_warehouses_keeps_completed_page_on_later_failure(monkeypatch, sdk)
     client = Mock()
     client.warehouses.list.return_value = pages()
     monkeypatch.setattr(list_warehouses, "get_client", lambda asset: client)
-    assert (
-        list_warehouses.list_warehouses(Params(), soar=sdk.soar, asset=sdk.asset)
-        is False
-    )
+    assert list_warehouses.list_warehouses(Params(), soar=sdk.soar, asset=sdk.asset) is False
     result = sdk.results[0]
     assert len(result.get_data()) == 1
     assert result.get_data()[0]["id"] == "w"
@@ -544,9 +523,7 @@ def test_https_client_keeps_existing_authentication_modes(credentials, monkeypat
 
 @pytest.mark.parametrize("value", [True, False])
 @pytest.mark.parametrize("action", ["list_clusters", "list_alerts"])
-def test_vendor_booleans_remain_booleans_in_sdk_results(
-    action, value, monkeypatch, sdk
-):
+def test_vendor_booleans_remain_booleans_in_sdk_results(action, value, monkeypatch, sdk):
     client = Mock()
     if action == "list_clusters":
         module = list_clusters
@@ -555,17 +532,11 @@ def test_vendor_booleans_remain_booleans_in_sdk_results(
         ]
     else:
         module = list_alerts
-        client.alerts.list.return_value = [
-            Alert.from_dict({"query": {"is_safe": value}})
-        ]
+        client.alerts.list.return_value = [Alert.from_dict({"query": {"is_safe": value}})]
     monkeypatch.setattr(module, "get_client", lambda asset: client)
     assert getattr(module, action)(Params(), soar=sdk.soar, asset=sdk.asset) is True
     data = sdk.results[0].get_data()[0]
-    actual = (
-        data["enable_elastic_disk"]
-        if action == "list_clusters"
-        else data["query"]["is_safe"]
-    )
+    actual = data["enable_elastic_disk"] if action == "list_clusters" else data["query"]["is_safe"]
     assert actual is value
 
 
@@ -607,10 +578,7 @@ def test_warehouse_output_preserves_documented_fields(monkeypatch, sdk):
     client = Mock()
     client.warehouses.list.return_value = [EndpointInfo.from_dict(payload)]
     monkeypatch.setattr(list_warehouses, "get_client", lambda asset: client)
-    assert (
-        list_warehouses.list_warehouses(Params(), soar=sdk.soar, asset=sdk.asset)
-        is True
-    )
+    assert list_warehouses.list_warehouses(Params(), soar=sdk.soar, asset=sdk.asset) is True
     data = sdk.results[0].get_data()[0]
     assert data["instance_profile_arn"] == payload["instance_profile_arn"]
     assert data["tags"] == payload["tags"]
@@ -695,14 +663,10 @@ def test_alert_outputs_preserve_documented_value_types(action, value, monkeypatc
     "value",
     [True, False, 5, 5.5, "production", {"start": "2026-01-01"}, ["a", "b"], None],
 )
-def test_query_parameter_values_keep_their_native_type(
-    output_class, value, monkeypatch
-):
+def test_query_parameter_values_keep_their_native_type(output_class, value, monkeypatch):
     warning = Mock()
     monkeypatch.setattr("soar_sdk.action_results.warning", warning)
-    payload = {
-        "query": {"options": {"parameters": [{"name": "filter", "value": value}]}}
-    }
+    payload = {"query": {"options": {"parameters": [{"name": "filter", "value": value}]}}}
     output = output_class.model_validate(payload)
     actual = output.model_dump()["query"]["options"]["parameters"][0]
     assert actual["value"] == value
@@ -743,9 +707,7 @@ def test_alert_serialization_keeps_absent_and_none_values_unchanged(payload):
 
 
 @pytest.mark.parametrize("value", [False, 0, 0.0, ""])
-def test_poll_preserves_falsey_alert_values_in_cef_and_raw_data(
-    value, monkeypatch, sdk
-):
+def test_poll_preserves_falsey_alert_values_in_cef_and_raw_data(value, monkeypatch, sdk):
     backend = Mock()
     backend.load_state.return_value = {}
     asset = SimpleNamespace(
@@ -792,18 +754,14 @@ def test_sql_integer_counts_keep_precision_through_sdk(action, monkeypatch, sdk)
         "manifest": {
             "total_row_count": LARGE_ID,
             "total_chunk_count": 2,
-            "chunks": [
-                {"row_count": LARGE_ID, "row_offset": LARGE_ID, "chunk_index": 1}
-            ],
+            "chunks": [{"row_count": LARGE_ID, "row_offset": LARGE_ID, "chunk_index": 1}],
             "schema": {
                 "column_count": 1,
                 "columns": [{"name": "value", "position": 0}],
             },
         },
     }
-    response = SimpleNamespace(
-        status=SimpleNamespace(state="SUCCEEDED"), as_dict=lambda: payload
-    )
+    response = SimpleNamespace(status=SimpleNamespace(state="SUCCEEDED"), as_dict=lambda: payload)
     client = Mock()
     client.statement_execution.execute_statement.return_value = response
     client.statement_execution.get_statement.return_value = response
@@ -916,11 +874,7 @@ def test_sql_output_preserves_documented_chunk_fields():
             "manifest": {
                 "total_byte_count": 512,
                 "chunks": [{"byte_count": 512}],
-                "schema": {
-                    "columns": [
-                        {"name": "value", "type_precision": 10, "type_scale": 2}
-                    ]
-                },
+                "schema": {"columns": [{"name": "value", "type_precision": 10, "type_scale": 2}]},
             },
         }
     )
@@ -940,14 +894,10 @@ def test_notebook_terminal_results_keep_run_details(state, callback, monkeypatch
     payload = {
         "run_id": LARGE_ID,
         "run_page_url": "https://workspace.example/job/1/run/123",
-        "state": {"result_state": state, "state_message": "Notebook finished"}
-        if state
-        else None,
+        "state": {"result_state": state, "state_message": "Notebook finished"} if state else None,
     }
     run = SimpleNamespace(
-        state=SimpleNamespace(
-            result_state=RunResultState(state), state_message="Notebook finished"
-        )
+        state=SimpleNamespace(result_state=RunResultState(state), state_message="Notebook finished")
         if state
         else None,
         as_dict=lambda: payload,
@@ -965,10 +915,7 @@ def test_notebook_terminal_results_keep_run_details(state, callback, monkeypatch
         notebook_path="/test", existing_cluster_id="cluster"
     )
     successful = state == "SUCCESS"
-    assert (
-        execute_notebook.execute_notebook(params, soar=sdk.soar, asset=sdk.asset)
-        is successful
-    )
+    assert execute_notebook.execute_notebook(params, soar=sdk.soar, asset=sdk.asset) is successful
     result = sdk.results[0]
     assert result.get_status() is successful
     assert result.get_param() == params.model_dump(by_alias=True)
@@ -987,11 +934,7 @@ def test_notebook_terminal_results_keep_run_details(state, callback, monkeypatch
         else consts.EXECUTE_NOTEBOOK_ERROR_MESSAGE
     }
     if not successful:
-        expected = (
-            "Notebook finished"
-            if state
-            else "Failed to get final notebook execution status"
-        )
+        expected = "Notebook finished" if state else "Failed to get final notebook execution status"
         assert result.get_message() == f"Action failure in execute notebook: {expected}"
 
 
@@ -1055,9 +998,7 @@ def test_notebook_failure_keeps_progress_and_final_run(monkeypatch, sdk):
     assert len(data) == 2
     assert data[0]["state"]["life_cycle_state"] == "RUNNING"
     assert data[1]["state"]["result_state"] == "FAILED"
-    assert all(
-        row["run_id"] == LARGE_ID and row["action_status"] == "failed" for row in data
-    )
+    assert all(row["run_id"] == LARGE_ID and row["action_status"] == "failed" for row in data)
 
 
 @pytest.mark.parametrize(
@@ -1149,9 +1090,7 @@ def test_poll_vendor_error_does_not_count_as_a_container_save_failure(monkeypatc
 
 
 @pytest.mark.parametrize("artifact_failure", [False, True])
-def test_poll_error_after_container_save_rolls_back_checkpoint(
-    artifact_failure, monkeypatch, sdk
-):
+def test_poll_error_after_container_save_rolls_back_checkpoint(artifact_failure, monkeypatch, sdk):
     backend = Mock()
     stored = {}
     backend.load_state.side_effect = lambda: stored

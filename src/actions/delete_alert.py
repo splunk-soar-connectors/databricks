@@ -43,9 +43,7 @@ class Summary(ActionOutput):
     summary_type=Summary,
     render_as="table",
 )
-def delete_alert(
-    params: DeleteAlertParams, soar: SOARClient, asset: Asset
-) -> list[ActionOutput]:
+def delete_alert(params: DeleteAlertParams, soar: SOARClient, asset: Asset) -> list[ActionOutput]:
     with action_errors(consts.DELETE_ALERT_ERROR_MESSAGE):
         client = get_client(asset)
         validate_uuid(params.alert_id, "alert_id")

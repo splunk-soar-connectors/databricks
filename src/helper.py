@@ -56,9 +56,7 @@ def serialize_alert(alert):
     if alert.query is not None and alert.query.options is not None:
         for index, parameter in enumerate(alert.query.options.parameters or []):
             if parameter.value is not None:
-                payload["query"]["options"]["parameters"][index]["value"] = (
-                    parameter.value
-                )
+                payload["query"]["options"]["parameters"][index]["value"] = parameter.value
     return payload
 
 
@@ -138,9 +136,7 @@ class StatementSummary(ActionOutput):
 
 def statement_summary(soar, result, success_message):
     status = getattr(result, "status", None)
-    state = getattr(
-        getattr(status, "state", None), "value", getattr(status, "state", None)
-    )
+    state = getattr(getattr(status, "state", None), "value", getattr(status, "state", None))
     if state == "SUCCEEDED":
         soar.set_summary(StatementSummary(status=success_message))
     elif state in {"PENDING", "RUNNING"}:

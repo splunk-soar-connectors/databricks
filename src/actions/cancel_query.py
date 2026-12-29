@@ -43,9 +43,7 @@ class Summary(ActionOutput):
     summary_type=Summary,
     render_as="table",
 )
-def cancel_query(
-    params: CancelQueryParams, soar: SOARClient, asset: Asset
-) -> list[ActionOutput]:
+def cancel_query(params: CancelQueryParams, soar: SOARClient, asset: Asset) -> list[ActionOutput]:
     with action_errors(consts.CANCEL_QUERY_ERROR_MESSAGE):
         client = get_client(asset)
         validate_uuid(params.statement_id, "statement_id")

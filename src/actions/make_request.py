@@ -28,9 +28,7 @@ class DatabricksMakeRequestParams(MakeRequestParams):
     endpoint: str = Param(
         description="Workspace API path, for example /api/2.0/clusters/spark-versions. The asset supplies the host and authentication.",
     )
-    timeout: int = Param(
-        description="Request timeout in seconds", required=False, default=30
-    )
+    timeout: int = Param(description="Request timeout in seconds", required=False, default=30)
 
 
 def _request_url(host: str, endpoint: str) -> str:
@@ -76,9 +74,7 @@ def _request_url(host: str, endpoint: str) -> str:
         or any(ord(char) < 32 or ord(char) == 127 for char in decoded)
     ):
         raise ActionFailure(message)
-    return f"{base.scheme}://{base.netloc}{path}" + (
-        f"?{target.query}" if target.query else ""
-    )
+    return f"{base.scheme}://{base.netloc}{path}" + (f"?{target.query}" if target.query else "")
 
 
 def _json_object(value: str | None, name: str) -> dict:
@@ -100,24 +96,18 @@ def _query_parameters(value: str | None):
         parsed = json.loads(value)
     except ValueError:
         try:
-            return parse_qsl(
-                value.removeprefix("?"), keep_blank_values=True, strict_parsing=True
-            )
+            return parse_qsl(value.removeprefix("?"), keep_blank_values=True, strict_parsing=True)
         except ValueError as exc:
             raise ActionFailure(
                 "query_parameters must be a JSON object or a URL query string"
             ) from exc
     if not isinstance(parsed, dict):
-        raise ActionFailure(
-            "query_parameters must be a JSON object or a URL query string"
-        )
+        raise ActionFailure("query_parameters must be a JSON object or a URL query string")
     return parsed
 
 
 @app.make_request()
-def make_request(
-    params: DatabricksMakeRequestParams, asset: Asset
-) -> MakeRequestOutput:
+def make_request(params: DatabricksMakeRequestParams, asset: Asset) -> MakeRequestOutput:
     """Send an authenticated request to a Databricks workspace API. HTTP error responses are returned as status_code and response_body; transport and input errors fail the action."""
     import requests
     from requests.structures import CaseInsensitiveDict
@@ -125,9 +115,7 @@ def make_request(
     url = _request_url(asset.host, params.endpoint)
     method = params.http_method.strip().upper()
     if method not in {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"}:
-        raise ActionFailure(
-            "http_method must be GET, POST, PUT, PATCH, DELETE, HEAD, or OPTIONS"
-        )
+        raise ActionFailure("http_method must be GET, POST, PUT, PATCH, DELETE, HEAD, or OPTIONS")
     if params.timeout <= 0:
         raise ActionFailure("timeout must be a positive integer")
     custom_headers = _json_object(params.headers, "headers")
@@ -150,20 +138,14 @@ def make_request(
             try:
                 json.loads(params.body)
             except ValueError as exc:
-                raise ActionFailure(
-                    "body must be valid JSON when Content-Type is JSON"
-                ) from exc
+                raise ActionFailure("body must be valid JSON when Content-Type is JSON") from exc
     try:
         auth_headers = get_client(asset).config.authenticate()
     except ActionFailure:
         raise
     except Exception as exc:
-        raise ActionFailure(
-            "Unable to authenticate using the asset configuration"
-        ) from exc
-    if any(
-        name.lower() in {key.lower() for key in auth_headers} for name in custom_headers
-    ):
+        raise ActionFailure("Unable to authenticate using the asset configuration") from exc
+    if any(name.lower() in {key.lower() for key in auth_headers} for name in custom_headers):
         raise ActionFailure(
             "Authentication headers are supplied by the asset and cannot be overridden"
         )
@@ -185,9 +167,7 @@ def make_request(
                 verify=params.verify_ssl,
                 allow_redirects=False,
             )
-            return MakeRequestOutput(
-                status_code=response.status_code, response_body=response.text
-            )
+            return MakeRequestOutput(status_code=response.status_code, response_body=response.text)
     except requests.RequestException as exc:
         # Exception text may contain a URL with user-supplied sensitive query parameters.
         raise ActionFailure(f"HTTP request failed ({type(exc).__name__})") from exc

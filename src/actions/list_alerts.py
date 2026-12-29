@@ -28,9 +28,7 @@ class UserOutput(ActionOutput):
     name: str | None = OutputField(
         example_values=["Test User", "John Smith"], column_name="User Name"
     )
-    email: str | None = OutputField(
-        cef_types=["email"], example_values=["testuser@example.com"]
-    )
+    email: str | None = OutputField(cef_types=["email"], example_values=["testuser@example.com"])
 
 
 class MultivaluesoptionsOutput(ActionOutput):
@@ -69,9 +67,7 @@ class OptionsOutput(PermissiveActionOutput):
         example_values=["tree/3494881372287944", "tree/2359672984925037"]
     )
     custom_body: str | None = OutputField(example_values=["This is a custom body"])
-    custom_subject: str | None = OutputField(
-        example_values=["This is a custom subject"]
-    )
+    custom_subject: str | None = OutputField(example_values=["This is a custom subject"])
 
 
 class QueryOptionsOutput(ActionOutput):
@@ -89,9 +85,7 @@ class QueryOutput(ActionOutput):
         example_values=["738f7950-c5f7-4c75-b364-47eac73439dd"],
         column_name="Query Id",
     )
-    name: str | None = OutputField(
-        example_values=["Total Trips"], column_name="Query Name"
-    )
+    name: str | None = OutputField(example_values=["Total Trips"], column_name="Query Name")
     tags: list[str] | None = OutputField(example_values=["Sample"])
     query: str | None = OutputField(
         example_values=[
@@ -139,9 +133,7 @@ class ConditionsOutput(ActionOutput):
 
 
 class SubscriptionsOutput(ActionOutput):
-    user_id: int | None = OutputField(
-        example_values=[7499675406330167, 1392537950520258]
-    )
+    user_id: int | None = OutputField(example_values=[7499675406330167, 1392537950520258])
 
 
 class RefreshSchedulesOutput(ActionOutput):
@@ -174,17 +166,13 @@ class ListAlertsOutput(PermissiveActionOutput):
         ],
         column_name="Alert Id",
     )
-    name: str | None = OutputField(
-        example_values=["my new test alert"], column_name="Alert Name"
-    )
+    name: str | None = OutputField(example_values=["my new test alert"], column_name="Alert Name")
     user: UserOutput | None = None
     query: QueryOutput | None = None
     rearm: int | None = OutputField(example_values=[5])
     state: str | None = OutputField(example_values=["unknown", "triggered"])
     options: OptionsOutput | None = None
-    user_id: int | None = OutputField(
-        example_values=[7499675406330167, 1392537950520258]
-    )
+    user_id: int | None = OutputField(example_values=[7499675406330167, 1392537950520258])
     conditions: ConditionsOutput | None = None
     created_at: str | None = OutputField(
         example_values=["2023-04-27T00:00:52Z", "2023-06-24T21:54:47Z"]
@@ -212,15 +200,9 @@ class Summary(ActionOutput):
     summary_type=Summary,
     render_as="table",
 )
-def list_alerts(
-    params: Params, soar: SOARClient, asset: Asset
-) -> list[ListAlertsOutput]:
+def list_alerts(params: Params, soar: SOARClient, asset: Asset) -> list[ListAlertsOutput]:
     with action_errors(consts.LIST_ALERTS_ERROR_MESSAGE):
         client = get_client(asset)
         items = list(client.alerts.list())
-        soar.set_summary(
-            Summary(status=consts.LIST_ALERTS_SUCCESS_MESSAGE, total=len(items))
-        )
-        return [
-            ListAlertsOutput.model_validate(serialize_alert(item)) for item in items
-        ]
+        soar.set_summary(Summary(status=consts.LIST_ALERTS_SUCCESS_MESSAGE, total=len(items)))
+        return [ListAlertsOutput.model_validate(serialize_alert(item)) for item in items]

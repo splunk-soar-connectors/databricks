@@ -47,9 +47,7 @@ class StateOutput(ActionOutput):
 
 
 class ClusterSpecOutput(ActionOutput):
-    existing_cluster_id: str | None = OutputField(
-        example_values=["0624-224055-efbqpghm"]
-    )
+    existing_cluster_id: str | None = OutputField(example_values=["0624-224055-efbqpghm"])
 
 
 class ClusterInstanceOutput(ActionOutput):
@@ -60,9 +58,7 @@ class ClusterInstanceOutput(ActionOutput):
 
 
 class MetadataOutput(ActionOutput):
-    run_id: int | None = OutputField(
-        example_values=[68227, 86328], column_name="Run Id"
-    )
+    run_id: int | None = OutputField(example_values=[68227, 86328], column_name="Run Id")
     job_id: int | None = OutputField(
         example_values=[166555938500924, 713374513094130], column_name="Job Id"
     )

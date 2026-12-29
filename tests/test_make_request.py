@@ -61,9 +61,7 @@ def run(**kwargs):
     )
 
 
-@pytest.mark.parametrize(
-    "method", ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]
-)
+@pytest.mark.parametrize("method", ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"])
 def test_methods_reuse_asset_authentication(method, transport):
     result = run(http_method=method.lower())
     request, options = transport.calls[0]
@@ -89,9 +87,7 @@ def test_http_responses_preserve_status_and_raw_body(status, transport):
     assert transport.calls[0][1]["allow_redirects"] is False
 
 
-@pytest.mark.parametrize(
-    "query", ['{"path":"dbfs:/","limit":1}', "path=dbfs%3A%2F&limit=1"]
-)
+@pytest.mark.parametrize("query", ['{"path":"dbfs:/","limit":1}', "path=dbfs%3A%2F&limit=1"])
 def test_json_and_string_query_parameters(query, transport):
     run(endpoint="api/2.0/dbfs/get-status?existing=yes", query_parameters=query)
     parsed = urlsplit(transport.calls[0][0].url)
